@@ -53,12 +53,12 @@ struct Anasayfa: View {
                 
                 
         }.onAppear(){
-            
-            viewmodel.kullaniciYukle( )
+            veritabaniKopyala()
+            viewmodel.kullaniciYukle()
         }
             .searchable(text: $aramaKelimesi,prompt: "ara").onChange(of: aramaKelimesi){
-            _ ,s in
-                    viewmodel.ara(aramakelime: s)
+            _ ,sonuc in
+                    viewmodel.ara(aramakelime: sonuc)
         }
         
     }
@@ -66,9 +66,24 @@ struct Anasayfa: View {
     func sil(at offset:IndexSet){
         
         let kisi = viewmodel.kisilerListesi[offset.first!]
-        viewmodel.kisilerListesi.remove(at: offset.first!)
         
         viewmodel.sil(kisiId: kisi.kisi_id!)
+    }
+    func veritabaniKopyala(){
+        
+        let bundle = Bundle.main.path(forResource: "rehber", ofType: ".sqlite")
+        let veritabaniYolu = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true).first!
+        let hedefYol = URL(fileURLWithPath: veritabaniYolu).appendingPathComponent("rehber.sqlite")
+        let fm = FileManager.default
+        if fm.fileExists(atPath: hedefYol.path) {
+        print("Veritabanı daha önce kopyalanmış.")
+        }else{
+        do{
+        try fm.copyItem(atPath: bundle!, toPath: hedefYol.path)
+        }catch{
+        print(error.localizedDescription)
+        }
+        }
     }
 }
 

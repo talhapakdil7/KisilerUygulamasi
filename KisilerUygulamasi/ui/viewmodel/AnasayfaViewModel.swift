@@ -13,19 +13,51 @@ class AnasayfaViewModel : ObservableObject{
     
     @Published  var kisilerListesi = [Kisiler]()
     
+    let db:FMDatabase?
+    
+    init(){
+       
+        let veritabaniYolu = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true).first!
+        let hedefYol = URL(fileURLWithPath: veritabaniYolu).appendingPathComponent("rehber.sqlite")
+        db = FMDatabase(path: hedefYol.path)
+        
+    }
     
     func kullaniciYukle(){
         
-                var liste = [Kisiler]()
-                let k1 = Kisiler(kisi_id: 1, kisi_ad: "ahmet", kisi_tel: "121212")
-                let k2 = Kisiler(kisi_id: 2, kisi_ad: "asdsads", kisi_tel: "121212")
-                let k3 = Kisiler(kisi_id: 3, kisi_ad: "adasd", kisi_tel: "3333")
+            
+                 
+                db?.open()
+        
+        var liste = [Kisiler]()
+        
+        do{
+            
+            let result = try db!.executeQuery("SELECT * FROM kisiler", values: nil)
+            
+            while result.next(){
                 
-                liste.append(k1)
-                liste.append(k2)
-                liste.append(k3)
+                let kisi_id = Int(result.string(forColumn: "kisi_id"))!
+                let kisi_ad = result.string(forColumn: "kisi_ad")!
+                let kisi_tel = result.string(forColumn: "kisi_tel")!
                 
-                kisilerListesi = liste
+                
+                let yeniKisi = Kisiler(kisi_id: kisi_id, kisi_ad: kisi_ad, kisi_tel: kisi_tel)
+                
+                liste.append(yeniKisi)
+                
+                
+               
+            }
+            
+        }
+        catch{
+            print(error.localizedDescription)
+        }
+        
+        self.kisilerListesi = liste
+        
+                db?.close()
                 
 
         
@@ -34,13 +66,61 @@ class AnasayfaViewModel : ObservableObject{
     
     func sil(kisiId:Int)
     {
+        db?.open()
+
+var liste = [Kisiler]()
+
+do{
     
-        print("kişiyi sil \(kisiId)")
+    let result = try db!.executeQuery("DELETE FROM kisiler where kisi_id = ?", values: [kisiId])
+    
+    while result.next(){
+        
+        let kisi_id = Int(result.string(forColumn: "kisi_id"))!
+        let kisi_ad = result.string(forColumn: "kisi_ad")!
+        let kisi_tel = result.string(forColumn: "kisi_tel")!
+        
+        
+        let yeniKisi = Kisiler(kisi_id: kisi_id, kisi_ad: kisi_ad, kisi_tel: kisi_tel)
+        
+        liste.append(yeniKisi)
+        
+        
+       
+    }
+    
+}
+catch{
+    print(error.localizedDescription)
+}
+
+self.kisilerListesi = liste
+
+        db?.close()
+        
+      
     }
     
     
     func ara(aramakelime:String){
         
-        print("\(aramakelime) arandı")
+        db?.open()
+
+var liste = [Kisiler]()
+
+do{
+    
+    let result = try db!.executeQuery("SELECT * FROM kisiler where kisi_ad like ?", values: ["%\(aramakelime)%"])
+  
+    kullaniciYukle()
+}
+catch{
+    print(error.localizedDescription)
+}
+
+self.kisilerListesi = liste
+
+        db?.close()
+        
     }
 }

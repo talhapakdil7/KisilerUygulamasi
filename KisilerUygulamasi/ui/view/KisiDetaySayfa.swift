@@ -26,7 +26,7 @@ struct KisiDetaySayfa: View {
             
             
             Button("güncelle"){
-                viewmodel.guncelle(kisiler.kisi_id!, kisiler.kisi_ad!, kisiler.kisi_tel!)
+                viewmodel.guncelle(kisiler.kisi_id!, kisiAd, kisiTel)
             }
             
             
