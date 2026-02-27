@@ -8,119 +8,103 @@
 import Foundation
 import Combine
 
+class AnasayfaViewModel: ObservableObject {
 
-class AnasayfaViewModel : ObservableObject{
-    
-    @Published  var kisilerListesi = [Kisiler]()
-    
-    let db:FMDatabase?
-    
-    init(){
-       
-        let veritabaniYolu = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true).first!
-        let hedefYol = URL(fileURLWithPath: veritabaniYolu).appendingPathComponent("rehber.sqlite")
+    @Published var kisilerListesi = [Kisiler]() //kişiler tipinde nesnemizi oluşturduk.
+
+    let db: FMDatabase?
+
+    init() { // veritabanı olusması ıcın yol verıyoruz
+
+        let veritabaniYolu = NSSearchPathForDirectoriesInDomains(
+            .documentDirectory,
+            .userDomainMask,
+            true
+        ).first!
+
+        let hedefYol = URL(fileURLWithPath: veritabaniYolu)
+            .appendingPathComponent("rehber.sqlite")
+
         db = FMDatabase(path: hedefYol.path)
-        
     }
-    
-    func kullaniciYukle(){
-        
-            
-                 
-                db?.open()
-        
+
+    func kullaniciYukle() {
+
+        db?.open()
+
         var liste = [Kisiler]()
-        
-        do{
-            
-            let result = try db!.executeQuery("SELECT * FROM kisiler", values: nil)
-            
-            while result.next(){
-                
+
+        do {
+
+            let result = try db!.executeQuery(
+                "SELECT * FROM kisiler",
+                values: nil
+            )
+
+            while result.next() {
+
                 let kisi_id = Int(result.string(forColumn: "kisi_id"))!
                 let kisi_ad = result.string(forColumn: "kisi_ad")!
                 let kisi_tel = result.string(forColumn: "kisi_tel")!
-                
-                
-                let yeniKisi = Kisiler(kisi_id: kisi_id, kisi_ad: kisi_ad, kisi_tel: kisi_tel)
-                
+
+                let yeniKisi = Kisiler(
+                    kisi_id: kisi_id,
+                    kisi_ad: kisi_ad,
+                    kisi_tel: kisi_tel
+                )
+
                 liste.append(yeniKisi)
-                
-                
-               
             }
-            
-        }
-        catch{
+
+        } catch {
             print(error.localizedDescription)
         }
-        
+
         self.kisilerListesi = liste
-        
-                db?.close()
-                
-
-        
-    }
-    
-    
-    func sil(kisiId:Int)
-    {
-        db?.open()
-
-var liste = [Kisiler]()
-
-do{
-    
-    let result = try db!.executeQuery("DELETE FROM kisiler where kisi_id = ?", values: [kisiId])
-    
-    while result.next(){
-        
-        let kisi_id = Int(result.string(forColumn: "kisi_id"))!
-        let kisi_ad = result.string(forColumn: "kisi_ad")!
-        let kisi_tel = result.string(forColumn: "kisi_tel")!
-        
-        
-        let yeniKisi = Kisiler(kisi_id: kisi_id, kisi_ad: kisi_ad, kisi_tel: kisi_tel)
-        
-        liste.append(yeniKisi)
-        
-        
-       
-    }
-    
-}
-catch{
-    print(error.localizedDescription)
-}
-
-self.kisilerListesi = liste
 
         db?.close()
-        
-      
     }
-    
-    
-    func ara(aramakelime:String){
-        
+
+    func sil(kisiId: Int) {
+
         db?.open()
 
-var liste = [Kisiler]()
+        
+        do {
 
-do{
-    
-    let result = try db!.executeQuery("SELECT * FROM kisiler where kisi_ad like ?", values: ["%\(aramakelime)%"])
-  
-    kullaniciYukle()
-}
-catch{
-    print(error.localizedDescription)
-}
+            try db!.executeUpdate("DELETE FROM kisiler where kisi_id = ?",values: [kisiId])
+            kullaniciYukle()
+            
 
-self.kisilerListesi = liste
+        } catch {
+            print(error.localizedDescription)
+        }
+
 
         db?.close()
-        
+    }
+
+    func ara(aramakelime: String) {
+
+        db?.open()
+
+        var liste = [Kisiler]()
+
+        do {
+
+            let result = try db!.executeQuery(
+                "SELECT * FROM kisiler where kisi_ad like ?",
+                values: ["%\(aramakelime)%"]
+            )
+
+            kullaniciYukle()
+
+        } catch {
+            print(error.localizedDescription)
+        }
+
+        self.kisilerListesi = liste
+
+        db?.close()
     }
 }

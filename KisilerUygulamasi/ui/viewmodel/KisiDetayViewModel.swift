@@ -11,6 +11,7 @@ import Foundation
 class KisiDetayViewModel {
     
     let db:FMDatabase?
+    
     init(){
        
         let veritabaniYolu = NSSearchPathForDirectoriesInDomains(.documentDirectory, .userDomainMask, true).first!

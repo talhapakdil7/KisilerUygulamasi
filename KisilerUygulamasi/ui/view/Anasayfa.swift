@@ -9,8 +9,7 @@ import SwiftUI
 
 struct Anasayfa: View {
     
-  
-    
+
   @State private var aramaKelimesi = ""
     
   @ObservedObject var viewmodel = AnasayfaViewModel()
@@ -41,7 +40,12 @@ struct Anasayfa: View {
                     
                 }.onDelete(perform: sil)
                 
-            }.navigationTitle("Kişiler").navigationBarTitleDisplayMode( .large)
+            }
+            .onAppear {
+                veritabaniKopyala()
+                viewmodel.kullaniciYukle()
+            }
+            .navigationTitle("Kişiler").navigationBarTitleDisplayMode( .large)
                 .toolbar{
                     ToolbarItem(placement: .topBarTrailing){
                         NavigationLink( destination: KisiKayitSayfa()){
@@ -52,16 +56,15 @@ struct Anasayfa: View {
                 }
                 
                 
-        }.onAppear(){
-            veritabaniKopyala()
-            viewmodel.kullaniciYukle()
         }
-            .searchable(text: $aramaKelimesi,prompt: "ara").onChange(of: aramaKelimesi){
+        .searchable(text: $aramaKelimesi,prompt: "ara").onChange(of: aramaKelimesi){
             _ ,sonuc in
                     viewmodel.ara(aramakelime: sonuc)
         }
         
     }
+    
+    
     
     func sil(at offset:IndexSet){
         

@@ -7,7 +7,6 @@
 
 import Foundation
 
-
 class Kisiler:Identifiable { //listeleme işlemi için
     
     var kisi_id:Int?

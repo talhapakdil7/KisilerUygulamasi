@@ -20,13 +20,15 @@ struct KisiKayitSayfa: View {
             
             TextField("kisi tel", text: $kisiTel).textFieldStyle(RoundedBorderTextFieldStyle()).padding(10)
             
-            
             Button("kayıt"){
                 viewModel.Kaydet(kisiAd, kisiTel)
+                
+            
             }
             
             
         }.navigationTitle("Kişi Kayıt")
+         
     }
 }
 
